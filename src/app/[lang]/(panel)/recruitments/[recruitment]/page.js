@@ -37,10 +37,12 @@ export default async function RecruitmentPage({ params }) {
     if (content)
         return (
             <>
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-                />
+                {
+                    jsonLd && <script
+                        type="application/ld+json"
+                        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                    />
+                }
                 <Recruitment content={content} />
             </>
         )

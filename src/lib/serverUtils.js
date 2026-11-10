@@ -2,7 +2,7 @@ import * as cheerio from 'cheerio';
 
 import { connectDB } from "./dbConfig";
 import { buildJobPosting, deslugify, formatLocationJsonLd, getMessages } from "./utils";
-import { format } from "date-fns";
+import { format, isBefore } from "date-fns";
 
 const ITEM_PER_PAGE = 12;
 
@@ -798,12 +798,15 @@ export async function getRecruitmentJsonLd(lang, recSlug) {
                 }
             }
         );
+
+        const { notificationDate, registrationEndDate } = recruitmentDetails;
         const hasValidJobs = recruitmentDetails.jobs.find(job => (job.vacancies > 0));
         if (
             !recruitmentDetails ||
             recruitmentDetails.status === "pending" ||
             recruitmentDetails.jobs.length === 0 ||
-            !hasValidJobs
+            !hasValidJobs ||
+            isBefore(new Date(registrationEndDate), new Date())
         )
             return null;
 
@@ -840,7 +843,6 @@ export async function getRecruitmentJsonLd(lang, recSlug) {
                 };
             });
 
-        const { notificationDate, registrationEndDate } = recruitmentDetails;
 
         const locations = formatLocationJsonLd(locationList);
 

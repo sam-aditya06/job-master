@@ -22,7 +22,7 @@ export function deslugify(str) {
   if (str === 'psu' || str === 'it')
     return str.toUpperCase();
 
-  if(str === 'all-india')
+  if (str === 'all-india')
     return 'All India';
 
   return str?.split('-')
@@ -48,9 +48,9 @@ export function formatLocationJsonLd(locations = []) {
   let jobLocations = [];
 
   locations.forEach(loc => {
-    loc.slug === 'india' ? 
-      jobLocations.push({"@type": "Place", "address": { "@type": "Country", "name": "India" }}) :
-      jobLocations.push({"@type": "Place", "address": { "@type": "administrativeArea", "name": location.name }})
+    loc.slug === 'india' ?
+      jobLocations.push({ "@type": "Place", "address": { "@type": "PostalAddress", "addressCountry": "IN" } }) :
+      jobLocations.push({ "@type": "Place", "address": { "@type": "administrativeArea", "name": location.name } })
   });
 
   return jobLocations;
@@ -79,7 +79,7 @@ export async function getMessages(lang) {
 }
 
 export function buildJobPosting(lang, job, base, year) {
-  const { name, description, orgName, vacancies, jobType } = job;
+  const { name, description, orgName, vacancies, displayedVacancy, basicPay, displayedBasicPay, jobType } = job;
   const employmentTypeMap = {
     "permanent": "FULL_TIME",
     "contractual": "CONTRACTOR",
@@ -89,13 +89,23 @@ export function buildJobPosting(lang, job, base, year) {
   }
   const filledDescription = description[lang]
     .replace(/\(\(year\)\)/g, year)
-    .replace(/\(\(vacancies\)\)/g, vacancies);
+    .replace(/\(\(displayedVacancy\)\)/g, displayedVacancy[lang])
+    .replace(/\(\(displayedBasicPay\)\)/g, displayedBasicPay[lang]);
   return {
     ...base,
     "title": name,
     "description": filledDescription,
+    "employmentType": employmentTypeMap[jobType],
     "hiringOrganization": { "@type": "Organization", "name": orgName },
     ...(vacancies > 0 && { "totalJobOpenings": vacancies }),
-    "employmentType": employmentTypeMap[jobType]
+    "baseSalary": {
+      "@type": "MonetaryAmount",
+      "currency": "INR",
+      "value": {
+        "@type": "QuantitativeValue",
+        "value": basicPay,
+        "unitText": "MONTH"
+      }
+    }
   };
 }
