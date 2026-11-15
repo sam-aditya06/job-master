@@ -83,7 +83,7 @@ export default function QuickLinks({ quickLinks }) {
                             {
                                 latestAdmitCards.map(rec => (
                                     <li key={rec.slug}>
-                                        <Link className="text-brand underline" href={`/${lang}/recruitments/${rec.slug}/${rec.stageSlug}`} target="_blank">
+                                        <Link className="text-brand underline" href={`/${lang}/recruitments/${rec.slug}#${rec.stageSlug}`} target="_blank">
                                             {rec.stageName}
                                         </Link>
                                         {" " + `(${rec.recName})`}
@@ -102,7 +102,7 @@ export default function QuickLinks({ quickLinks }) {
                             {
                                 latestResults.map(rec => (
                                     <li key={rec.slug}>
-                                        <Link className="text-brand underline" href={`/${lang}/recruitments/${rec.slug}/${rec.stageSlug}`} target="_blank">
+                                        <Link className="text-brand underline" href={`/${lang}/recruitments/${rec.slug}#${rec.stageSlug}`} target="_blank">
                                             {rec.stageName}
                                         </Link>
                                         {" " + `(${rec.recName})`}
@@ -121,7 +121,7 @@ export default function QuickLinks({ quickLinks }) {
                             {
                                 latestScorecards.map(rec => (
                                     <li key={rec.slug}>
-                                        <Link className="text-brand underline" href={`/${lang}/recruitments/${rec.slug}/${rec.stageSlug}`} target="_blank">
+                                        <Link className="text-brand underline" href={`/${lang}/recruitments/${rec.slug}#${rec.stageSlug}`} target="_blank">
                                             {rec.stageName}
                                         </Link>
                                         {" " + `(${rec.recName})`}

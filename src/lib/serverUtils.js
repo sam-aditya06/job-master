@@ -1833,17 +1833,17 @@ export async function getQuickLinks({ lang }) {
                 {
                     $facet: {
                         tenthPassRecruitmentIds: [
-                            { $match: { "qualifications.slug": "10th-pass" } },
+                            { $match: { "qualifications.slug": RegExp("10th", "i") } },
                             { $unwind: "$recruitments" },
                             { $group: { _id: "$recruitments.recruitmentId" } }
                         ],
                         twelfthPassRecruitmentIds: [
-                            { $match: { "qualifications.slug": RegExp("12th-pass", "i") } },
+                            { $match: { "qualifications.slug": RegExp("12th", "i") } },
                             { $unwind: "$recruitments" },
                             { $group: { _id: "$recruitments.recruitmentId" } }
                         ],
                         graduateRecruitmentIds: [
-                            { $match: { "qualifications.slug": "any-graduate" } },
+                            { $match: { "qualifications.slug": RegExp("graduation", "i") } },
                             { $unwind: "$recruitments" },
                             { $group: { _id: "$recruitments.recruitmentId" } }
                         ]
@@ -1864,7 +1864,19 @@ export async function getQuickLinks({ lang }) {
                     $facet: {
                         admitCards: [
                             { $unwind: "$stages" },
-                            { $match: { "stages.name.en": /Admit Card/i, "stage.status": "ongoing" } },
+                            {
+                                $match: {
+                                    $and: [
+                                        {
+                                            $or: [
+                                                { "stages.name.en": /Admit Card/i },
+                                                { "stages.name.en": /Call Letter/i }
+                                            ]
+                                        },
+                                        { "stage.status": "ongoing" }
+                                    ]
+                                }
+                            },
                             {
                                 $project: {
                                     recName: `$name.${lang}`,
@@ -1876,31 +1888,77 @@ export async function getQuickLinks({ lang }) {
                         ],
                         results: [
                             { $match: { "stageStatus.en": /Result Out/i } },
-                            { $unwind: "$stages" },
-                            { $match: { "stages.name.en": /Result/i } },
-                            { $sort: { "stages.updatedAt": - 1 } },
-                            { $limit: 1 },
+                            {
+                                $set: {
+                                    lastMatch: {
+                                        $arrayElemAt: [
+                                            {
+                                                $filter: {
+                                                    input: "$stages",
+                                                    as: "stage",
+                                                    cond: {
+                                                        $and: [
+                                                            {
+                                                                $regexMatch: {
+                                                                    input: "$$stage.name.en",
+                                                                    regex: "Result",
+                                                                    options: "i"
+                                                                }
+                                                            },
+                                                            { $eq: ["$$stage.status", "completed"] }
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            -1
+                                        ]
+                                    }
+                                }
+                            },
                             {
                                 $project: {
                                     recName: `$name.${lang}`,
                                     slug: 1,
-                                    stageName: `$stages.name.${lang}`,
-                                    stageSlug: `$stages.slug`
+                                    stageName: `$lastMatch.name.${lang}`,
+                                    stageSlug: `$lastMatch.slug`
                                 }
                             }
                         ],
                         scorecards: [
                             { $match: { "stageStatus.en": /Scorecard Out/i } },
-                            { $unwind: "$stages" },
-                            { $match: { "stages.name.en": /Scorecard/i } },
-                            { $sort: { "stages.updatedAt": - 1 } },
-                            { $limit: 1 },
+                            {
+                                $set: {
+                                    lastMatch: {
+                                        $arrayElemAt: [
+                                            {
+                                                $filter: {
+                                                    input: "$stages",
+                                                    as: "stage",
+                                                    cond: {
+                                                        $and: [
+                                                            {
+                                                                $regexMatch: {
+                                                                    input: "$$stage.name.en",
+                                                                    regex: "Scorecard",
+                                                                    options: "i"
+                                                                }
+                                                            },
+                                                            { $eq: ["$$stage.status", "completed"] }
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            -1
+                                        ]
+                                    }
+                                }
+                            },
                             {
                                 $project: {
                                     recName: `$name.${lang}`,
                                     slug: 1,
-                                    stageName: `$stages.name.${lang}`,
-                                    stageSlug: `$stages.slug`
+                                    stageName: `$lastMatch.name.${lang}`,
+                                    stageSlug: `$lastMatch.slug`
                                 }
                             }
                         ]
@@ -1923,21 +1981,18 @@ export async function getQuickLinks({ lang }) {
                 $facet: {
                     tenthPassRecruitments: [
                         { $match: { _id: { $in: jobs.tenthPassRecruitmentIds } } },
-                        { $set: { updatedAt: { $max: "$stages.updatedAt" } } },
                         { $sort: { updatedAt: -1, "name.en": 1 } },
                         { $limit: 10 },
                         { $project: { name: `$name.${lang}`, slug: 1, stageStatus: `$stageStatus.${lang}` } }
                     ],
                     twelfthPassRecruitments: [
                         { $match: { _id: { $in: jobs.twelfthPassRecruitmentIds } } },
-                        { $set: { updatedAt: { $max: "$stages.updatedAt" } } },
                         { $sort: { updatedAt: -1, "name.en": 1 } },
                         { $limit: 10 },
                         { $project: { name: `$name.${lang}`, slug: 1, stageStatus: `$stageStatus.${lang}` } }
                     ],
                     graduateRecruitments: [
                         { $match: { _id: { $in: jobs.graduateRecruitmentIds } } },
-                        { $set: { updatedAt: { $max: "$stages.updatedAt" } } },
                         { $sort: { updatedAt: -1, "name.en": 1 } },
                         { $limit: 10 },
                         { $project: { name: `$name.${lang}`, slug: 1, stageStatus: `$stageStatus.${lang}` } }

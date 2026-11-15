@@ -139,8 +139,6 @@ export function RecruitmentCardV2({ recruitment }) {
         setOpen((prev) => !prev);
     };
 
-    console.log({ date: recruitment.registrationEndDate });
-
     return (
         <Link className="group" href={`/${lang}/recruitments/${recruitment.slug}`}>
             <Card

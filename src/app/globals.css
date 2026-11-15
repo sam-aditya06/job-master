@@ -167,7 +167,11 @@
   }
 
   .cms-content h4 {
-    @apply text-lg font-medium;
+    @apply text-lg font-bold;
+  }
+
+  .cms-content h5 {
+    @apply font-bold;
   }
 
   .cms-content p {
