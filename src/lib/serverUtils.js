@@ -145,6 +145,7 @@ async function createRecruitmentsSearchQuery({ search, recruiter, status, cat, l
                 })
                 .toArray();
 
+
             const jobIds = jobs.map(job => job._id);
             query.$and.push({ "jobs.jobId": { $in: jobIds } });
 
@@ -758,17 +759,26 @@ export async function getRecruitmentMetadata(lang, recSlug) {
             {
                 $project: {
                     title: `$metadata.title.${lang}`,
-                    description: `$metadata.description.${lang}`
+                    description: `$metadata.description.${lang}`,
+                    contentVariables: 1
                 }
             }
         ]).next();
         if (!result)
             return null;
-        const recruitment = {
-            title: result.title.replace("((year))", year),
-            description: result.description.replace("((year))", year)
+        let title = result.title.replace("((year))", year);
+        let description = result.description.replace("((year))", year);
+
+        Object.keys(result.contentVariables).filter(cv => description.includes(`((${cv}))`)).forEach(cv => {
+            let value = result.contentVariables[cv][lang];
+            description = description.replace(`((${cv}))`, value);
+        })
+
+        const recruitmentMetadata = {
+            title,
+            description
         }
-        return JSON.parse(JSON.stringify(recruitment));
+        return JSON.parse(JSON.stringify(recruitmentMetadata));
     } catch (error) {
         console.error("getRecruitmentMetadata failed:", error);
         throw error;

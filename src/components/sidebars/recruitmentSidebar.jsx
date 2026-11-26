@@ -74,9 +74,7 @@ export default function RecruitmentSidebar() {
                                         }
                                         {
                                             stage.status === 'ongoing' &&
-                                            <div className="flex justify-center items-center h-4 w-4 border border-brand rounded-full p-[0.1rem]">
-                                                <Clock className="rounded-full w-full h-full stroke-brand" />
-                                            </div>
+                                            <Clock className="rounded-full h-4 w-4 stroke-brand" />
                                         }
                                         {
                                             stage.status === 'completed' &&
