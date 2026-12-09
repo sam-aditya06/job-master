@@ -19,8 +19,8 @@ export async function generateMetadata({ params, searchParams }) {
     ]);
 
     const buildCanonical = () => {
-        const url = new URL(`${process.env.NEXT_PUBLIC_DOMAIN}/jobs`)
-        const indexableParams = { org, rStatus, cat, qualification, expLvl, location }
+        const url = new URL(`${process.env.NEXT_PUBLIC_DOMAIN}/${lang}/jobs`)
+        const indexableParams = { org, rStatus, cat, qualification, expLvl, location, page }
         Object.entries(indexableParams).forEach(([key, value]) => {
             if (value) url.searchParams.set(key, value)
         })

@@ -24,13 +24,13 @@ export function proxy(request) {
         return new NextResponse("Gone", { status: 410 });
     }
 
-    
+
     if ((pathArr[1] === 'recruitments' || pathArr[1] === 'jobs') && pathArr.length === 4) {
         const newPathName = pathArr.slice(0, 3).join('/') + "#" + pathArr[3];
         const newUrl = new URL(newPathName, request.nextUrl.origin);
         return NextResponse.redirect(newUrl, 301);
     }
-    
+
     const url = request.nextUrl.clone();
     const cleaned = new URLSearchParams();
     let dirty = false;
@@ -45,7 +45,12 @@ export function proxy(request) {
     }
 
     for (const [key, value] of url.searchParams) {
-        if (REMOVED_PARAMS.includes(key) || value === "[object Object]") {
+        if (
+            REMOVED_PARAMS.includes(key) ||
+            value === "[object Object]" ||
+            (key === "page" && value === "1") ||
+            (pathArr[1] === 'recruitments' && key === "org")
+        ) {
             dirty = true; // drop it
             continue;
         }

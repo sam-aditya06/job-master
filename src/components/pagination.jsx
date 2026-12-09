@@ -24,8 +24,14 @@ export default function PaginationComponent({ itemCount, currentPage }) {
 
     const buildHref = (page) => {
         const params = new URLSearchParams(sp.toString());
-        params.set("page", String(page));
-        return `${pathName}?${params.toString()}`;
+        if (page > 1)
+            params.set("page", String(page));
+        else
+            params.delete("page");
+
+        const query = params.toString();
+
+        return query ? `${pathName}?${query}` : pathName;
     };
 
     const getPageNumbers = () => {
@@ -71,8 +77,10 @@ export default function PaginationComponent({ itemCount, currentPage }) {
                             <PaginationItem key={page}>
                                 <PaginationLink
                                     href={buildHref(page)}
+                                    aria-disabled={page === currentPage}
                                     isActive={page === currentPage}
                                     onClick={() => setIsPaginating(true)}
+                                    className={page === currentPage ? 'cursor-not-allowed pointer-events-none' : ''}
                                 >
                                     {page}
                                 </PaginationLink>

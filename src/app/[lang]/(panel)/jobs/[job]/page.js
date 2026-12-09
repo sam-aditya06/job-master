@@ -21,7 +21,7 @@ export const generateMetadata = async ({ params }) => {
         title,
         description,
         alternates: {
-            canonical: `${process.env.NEXT_PUBLIC_DOMAIN}/jobs/${job}`
+            canonical: `${process.env.NEXT_PUBLIC_DOMAIN}/${lang}/jobs/${job}`
         },
         robots: { index: true, follow: true }
     }

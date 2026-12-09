@@ -1883,7 +1883,7 @@ export async function getQuickLinks({ lang }) {
                                                 { "stages.name.en": /Call Letter/i }
                                             ]
                                         },
-                                        { "stage.status": "ongoing" }
+                                        { "stages.status": "ongoing" }
                                     ]
                                 }
                             },
