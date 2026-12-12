@@ -204,13 +204,12 @@ export async function getRecruitments({ search, recruiter, status, cat, qualific
                                 name: `$name.${lang}`,
                                 fullName: `$fullName.${lang}`,
                                 slug: 1,
-                                year: 1,
                                 locations: 1,
                                 jobs: 1,
                                 vacancies: `$contentVariables.vacancies.${lang}`,
                                 registrationEndDates: `$contentVariables.registrationEndDate.${lang}`,
                                 status: 1,
-                                stageStatus: `$stageStatus.${lang}`
+                                lastUpdate: `$lastUpdate.${lang}`
                             }
                         }
                     ]
@@ -656,13 +655,12 @@ export async function getOngoingRecruitments({ lang }) {
                     name: `$name.${lang}`,
                     fullName: `$fullName.${lang}`,
                     slug: 1,
-                    year: 1,
                     locations: 1,
                     jobs: 1,
                     vacancies: `$contentVariables.vacancies.${lang}`,
                     registrationEndDate: `$contentVariables.registrationEndDate.${lang}`,
                     status: 1,
-                    stageStatus: `$stageStatus.${lang}`
+                    lastUpdate: `$lastUpdate.${lang}`
                 }
             }
         ]).toArray();
@@ -941,6 +939,7 @@ export async function getRecruitmentContent(lang, recSlug) {
             let { contentVariables, overviewContent, stages, updatedAt } = recruitment;
             let content = "<article>" + overviewContent + stages.map(stage => stage.content).join('') + "</article>";
             content = content.replace(RegExp(`\\(\\(lang\\)\\)`, "g"), lang);
+            content = content.replace(RegExp(`\\(\\(slug\\)\\)`, "g"), recSlug);
             content = content.replace(RegExp(`\\(\\(year\\)\\)`, "g"), year);
             Object.keys(contentVariables).filter(key => content.includes(`((${key}))`)).map(key => {
                 const value = contentVariables[key][lang];
@@ -1563,7 +1562,7 @@ export async function getPopularJobs({ lang }) {
     try {
         const db = await connectDB();
         const jobs = await db.collection('jobs')
-            .find({})
+            .find({ hidden: false })
             .sort({ updatedAt: -1 })
             .limit(6)
             .project({
@@ -1665,8 +1664,6 @@ export async function getJobMetadata(lang, jobSlug) {
 //For Job Page's content
 export async function getJobContent(lang, jobSlug) {
 
-    let projection = { minimumSalary: 1, maximumSalary: 1, content: `$content.${lang}`, updatedAt: 1 };
-
     try {
         const db = await connectDB();
         const jobDetails = await db.collection('jobs').aggregate([
@@ -1737,7 +1734,7 @@ export async function getJobContent(lang, jobSlug) {
                     vacancies: `$contentVariables.vacancies.${lang}`,
                     registrationEndDate: `$contentVariables.registrationEndDate.${lang}`,
                     status: 1,
-                    stageStatus: `$stageStatus.${lang}`,
+                    lastUpdate: `$lastUpdate.${lang}`,
                     currentStageSlug: "$currentStage.slug",
                     upcomingStageSlug: "$upcomingStage.slug",
                     overviewContent: {
@@ -1897,31 +1894,28 @@ export async function getQuickLinks({ lang }) {
                             }
                         ],
                         results: [
-                            { $match: { "stageStatus.en": /Result Out/i } },
+                            { $match: { "lastUpdate.en": /Result Out/i } },
                             {
                                 $set: {
                                     lastMatch: {
-                                        $arrayElemAt: [
-                                            {
-                                                $filter: {
-                                                    input: "$stages",
-                                                    as: "stage",
-                                                    cond: {
-                                                        $and: [
-                                                            {
-                                                                $regexMatch: {
-                                                                    input: "$$stage.name.en",
-                                                                    regex: "Result",
-                                                                    options: "i"
-                                                                }
-                                                            },
-                                                            { $eq: ["$$stage.status", "completed"] }
-                                                        ]
-                                                    }
+                                        $last: {
+                                            $filter: {
+                                                input: "$stages",
+                                                as: "stage",
+                                                cond: {
+                                                    $and: [
+                                                        {
+                                                            $regexMatch: {
+                                                                input: "$$stage.name.en",
+                                                                regex: "Result",
+                                                                options: "i"
+                                                            }
+                                                        },
+                                                        { $in: ["$$stage.status", ["ongoing", "completed"]] }
+                                                    ]
                                                 }
-                                            },
-                                            -1
-                                        ]
+                                            }
+                                        }
                                     }
                                 }
                             },
@@ -1935,31 +1929,28 @@ export async function getQuickLinks({ lang }) {
                             }
                         ],
                         scorecards: [
-                            { $match: { "stageStatus.en": /Scorecard Out/i } },
+                            { $match: { "lastUpdate.en": /Scorecard Out/i } },
                             {
                                 $set: {
                                     lastMatch: {
-                                        $arrayElemAt: [
-                                            {
-                                                $filter: {
-                                                    input: "$stages",
-                                                    as: "stage",
-                                                    cond: {
-                                                        $and: [
-                                                            {
-                                                                $regexMatch: {
-                                                                    input: "$$stage.name.en",
-                                                                    regex: "Scorecard",
-                                                                    options: "i"
-                                                                }
-                                                            },
-                                                            { $eq: ["$$stage.status", "completed"] }
-                                                        ]
-                                                    }
+                                        $last: {
+                                            $filter: {
+                                                input: "$stages",
+                                                as: "stage",
+                                                cond: {
+                                                    $and: [
+                                                        {
+                                                            $regexMatch: {
+                                                                input: "$$stage.name.en",
+                                                                regex: "Scorecard",
+                                                                options: "i"
+                                                            }
+                                                        },
+                                                        { $in: ["$$stage.status", ["ongoing", "completed"]] }
+                                                    ]
                                                 }
-                                            },
-                                            -1
-                                        ]
+                                            }
+                                        }
                                     }
                                 }
                             },
@@ -1993,19 +1984,19 @@ export async function getQuickLinks({ lang }) {
                         { $match: { _id: { $in: jobs.tenthPassRecruitmentIds } } },
                         { $sort: { updatedAt: -1, "name.en": 1 } },
                         { $limit: 10 },
-                        { $project: { name: `$name.${lang}`, slug: 1, stageStatus: `$stageStatus.${lang}` } }
+                        { $project: { name: `$name.${lang}`, slug: 1, lastUpdate: `$lastUpdate.${lang}` } }
                     ],
                     twelfthPassRecruitments: [
                         { $match: { _id: { $in: jobs.twelfthPassRecruitmentIds } } },
                         { $sort: { updatedAt: -1, "name.en": 1 } },
                         { $limit: 10 },
-                        { $project: { name: `$name.${lang}`, slug: 1, stageStatus: `$stageStatus.${lang}` } }
+                        { $project: { name: `$name.${lang}`, slug: 1, lastUpdate: `$lastUpdate.${lang}` } }
                     ],
                     graduateRecruitments: [
                         { $match: { _id: { $in: jobs.graduateRecruitmentIds } } },
                         { $sort: { updatedAt: -1, "name.en": 1 } },
                         { $limit: 10 },
-                        { $project: { name: `$name.${lang}`, slug: 1, stageStatus: `$stageStatus.${lang}` } }
+                        { $project: { name: `$name.${lang}`, slug: 1, lastUpdate: `$lastUpdate.${lang}` } }
                     ]
                 }
             },

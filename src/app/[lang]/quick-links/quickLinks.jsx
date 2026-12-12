@@ -29,7 +29,7 @@ export default function QuickLinks({ quickLinks }) {
                                         <Link className="text-brand underline" href={`/${lang}/recruitments/${rec.slug}`} target="_blank">
                                             {rec.name}
                                         </Link>
-                                        {" " + `(${rec.stageStatus})`}
+                                        {" " + `(${rec.lastUpdate})`}
                                     </li>
                                 ))
                             }
@@ -48,7 +48,7 @@ export default function QuickLinks({ quickLinks }) {
                                         <Link className="text-brand underline" href={`/${lang}/recruitments/${rec.slug}`} target="_blank">
                                             {rec.name}
                                         </Link>
-                                        {" " + `(${rec.stageStatus})`}
+                                        {" " + `(${rec.lastUpdate})`}
                                     </li>
                                 ))
                             }
@@ -67,7 +67,7 @@ export default function QuickLinks({ quickLinks }) {
                                         <Link className="text-brand underline" href={`/${lang}/recruitments/${rec.slug}`} target="_blank">
                                             {rec.name}
                                         </Link>
-                                        {" " + `(${rec.stageStatus})`}
+                                        {" " + `(${rec.lastUpdate})`}
                                     </li>
                                 ))
                             }

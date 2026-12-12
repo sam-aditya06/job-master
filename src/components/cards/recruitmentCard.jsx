@@ -39,9 +39,9 @@ export function RecruitmentCardV1({ recruitment }) {
                             </h3>
                             <p className="text-xs text-muted-foreground leading-relaxed truncate">{recruitment.fullName}</p>
                         </div>
-                        {recruitment.status == 'upcoming' && <div className="flex rounded-full bg-yellow-100 dark:bg-amber-400/20 px-3 py-2 h-fit leading-none text-xs text-yellow-700 dark:text-amber-400">{recruitment.stageStatus}</div>}
-                        {recruitment.status == 'ongoing' && <div className="flex rounded-full bg-green-100 dark:bg-emerald-400/20 px-3 py-2 h-fit leading-none text-xs text-green-700 dark:text-emerald-400">{recruitment.stageStatus}</div>}
-                        {recruitment.status == 'completed' && <div className="flex rounded-full bg-gray-100 dark:bg-gray-400/40 px-3 py-2 h-fit leading-none text-xs text-gray-700 dark:text-gray-300">{recruitment.stageStatus}</div>}
+                        {recruitment.status == 'upcoming' && <div className="flex rounded-full bg-yellow-100 dark:bg-amber-400/20 px-3 py-2 h-fit leading-none text-xs text-yellow-700 dark:text-amber-400">{recruitment.lastUpdate}</div>}
+                        {recruitment.status == 'ongoing' && <div className="flex rounded-full bg-green-100 dark:bg-emerald-400/20 px-3 py-2 h-fit leading-none text-xs text-green-700 dark:text-emerald-400">{recruitment.lastUpdate}</div>}
+                        {recruitment.status == 'completed' && <div className="flex rounded-full bg-gray-100 dark:bg-gray-400/40 px-3 py-2 h-fit leading-none text-xs text-gray-700 dark:text-gray-300">{recruitment.lastUpdate}</div>}
                     </div>
                     <div className="flex gap-2">
                         <div className="flex-1 grid grid-cols-6 gap-2">
