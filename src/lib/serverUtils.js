@@ -941,6 +941,7 @@ export async function getRecruitmentContent(lang, recSlug) {
             content = content.replace(RegExp(`\\(\\(lang\\)\\)`, "g"), lang);
             content = content.replace(RegExp(`\\(\\(slug\\)\\)`, "g"), recSlug);
             content = content.replace(RegExp(`\\(\\(year\\)\\)`, "g"), year);
+            content = content.replace(RegExp(`\\(\\(cdnLink\\)\\)`, "g"), process.env.NEXT_PUBLIC_CDN_URL);
             Object.keys(contentVariables).filter(key => content.includes(`((${key}))`)).map(key => {
                 const value = contentVariables[key][lang];
                 content = content.replace(RegExp(`\\(\\(${key}\\)\\)`, "g"), value);
